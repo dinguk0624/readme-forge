@@ -47,7 +47,7 @@ export default function App() {
   const [geminiApiKey, setGeminiApiKey] = useState('');
   const [showOptions, setShowOptions] = useState(false);
   const [options, setOptions] = useState<GeneratorOptions>({
-    language: 'tr',
+    language: 'en',
     badges: true,
     toc: true,
     folderTree: true,
@@ -73,7 +73,7 @@ export default function App() {
   async function handleGenerate(targetRepo?: string) {
     const query = (targetRepo ?? repoUrl).trim();
     if (!query) {
-      setError('Lütfen bir GitHub repo URL’si veya owner/repo girin.');
+      setError('Please enter a GitHub repository URL or owner/repo.');
       return;
     }
 
@@ -93,14 +93,14 @@ export default function App() {
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'README oluşturulamadı.');
+        throw new Error(data.error || 'Failed to generate README.');
       }
       setMarkdown(data.markdown);
       setRepoInfo(data.repoInfo);
       setMode(data.mode);
       setWarning(data.warning || null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Beklenmeyen bir hata oluştu.');
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred.');
     } finally {
       setLoading(false);
     }
@@ -137,7 +137,7 @@ export default function App() {
           </div>
           <div>
             <h1>ReadmeForge</h1>
-            <p>GitHub repoları için saniyeler içinde profesyonel README.md üret</p>
+            <p>Generate clean, publication-ready README.md files for any GitHub repo</p>
           </div>
         </div>
         <div className="topbar-actions">
@@ -147,7 +147,7 @@ export default function App() {
             onClick={() => setShowOptions((v) => !v)}
           >
             <SlidersHorizontal size={15} />
-            Ayarlar
+            Options
           </button>
           <button
             type="button"
@@ -156,7 +156,7 @@ export default function App() {
             disabled={!markdown}
           >
             {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? 'Kopyalandı' : 'Kopyala'}
+            {copied ? 'Copied' : 'Copy'}
           </button>
           <button
             type="button"
@@ -165,7 +165,7 @@ export default function App() {
             disabled={!markdown}
           >
             <Download size={15} />
-            README.md İndir
+            Download README.md
           </button>
         </div>
       </header>
@@ -182,17 +182,17 @@ export default function App() {
             type="text"
             value={repoUrl}
             onChange={(e) => setRepoUrl(e.target.value)}
-            placeholder="https://github.com/owner/repo veya owner/repo"
+            placeholder="https://github.com/owner/repo or owner/repo"
             aria-label="GitHub repository URL"
           />
           <button type="submit" className="btn-generate" disabled={loading}>
             {loading ? <Loader2 size={16} className="spin" /> : <Sparkles size={16} />}
-            {loading ? 'Analiz Ediliyor...' : 'README Üret'}
+            {loading ? 'Analyzing...' : 'Generate README'}
           </button>
         </form>
 
         <div className="examples-row">
-          <span>Örnekler:</span>
+          <span>Examples:</span>
           {EXAMPLE_REPOS.map((sample) => (
             <button
               key={sample}
@@ -211,15 +211,8 @@ export default function App() {
         {showOptions && (
           <div className="options-drawer">
             <div className="option-group">
-              <label className="group-label">README Dili</label>
+              <label className="group-label">Output Language</label>
               <div className="segmented">
-                <button
-                  type="button"
-                  className={options.language === 'tr' ? 'active' : ''}
-                  onClick={() => setOptions((p) => ({ ...p, language: 'tr' }))}
-                >
-                  Türkçe
-                </button>
                 <button
                   type="button"
                   className={options.language === 'en' ? 'active' : ''}
@@ -227,20 +220,27 @@ export default function App() {
                 >
                   English
                 </button>
+                <button
+                  type="button"
+                  className={options.language === 'tr' ? 'active' : ''}
+                  onClick={() => setOptions((p) => ({ ...p, language: 'tr' }))}
+                >
+                  Türkçe
+                </button>
               </div>
             </div>
 
             <div className="option-group">
-              <label className="group-label">Bölümler</label>
+              <label className="group-label">Sections</label>
               <div className="toggle-list">
                 {(
                   [
-                    ['badges', 'Rozetler'],
-                    ['toc', 'İçindekiler'],
-                    ['folderTree', 'Klasör Ağacı'],
-                    ['installSteps', 'Kurulum'],
-                    ['contributing', 'Katkıda Bulunma'],
-                    ['license', 'Lisans'],
+                    ['badges', 'Badges'],
+                    ['toc', 'Table of Contents'],
+                    ['folderTree', 'Folder Tree'],
+                    ['installSteps', 'Installation'],
+                    ['contributing', 'Contributing'],
+                    ['license', 'License'],
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key} className="toggle-item">
@@ -257,7 +257,7 @@ export default function App() {
 
             <div className="option-group api-key-group">
               <label className="group-label" htmlFor="gemini-key">
-                <KeyRound size={13} /> İsteğe Bağlı Gemini API Key (Boş bırakılırsa yerel akıllı analiz kullanılır)
+                <KeyRound size={13} /> Optional Gemini API Key (leave blank for built-in smart analyzer)
               </label>
               <input
                 id="gemini-key"
@@ -295,7 +295,7 @@ export default function App() {
             </span>
             {mode && (
               <span className={`mode-pill ${mode}`}>
-                {mode === 'gemini' ? 'Gemini AI Modu' : 'Akıllı Analiz Modu'}
+                {mode === 'gemini' ? 'Gemini AI Mode' : 'Smart Analyzer Mode'}
               </span>
             )}
             <div className="stack-pills">
@@ -311,17 +311,17 @@ export default function App() {
 
       <main className="workspace">
         <div className="pane">
-          <div className="pane-header">Markdown Editör</div>
+          <div className="pane-header">Markdown Editor</div>
           <textarea
             className="editor"
             value={markdown}
             onChange={(e) => setMarkdown(e.target.value)}
-            placeholder="Yukarıdan bir GitHub reposu seçip 'README Üret' butonuna tıklayın..."
+            placeholder="Enter a GitHub repository above and click 'Generate README'..."
             spellCheck={false}
           />
         </div>
         <div className="pane">
-          <div className="pane-header">Canlı Önizleme</div>
+          <div className="pane-header">Live Preview</div>
           {markdown ? (
             <article
               className="markdown-preview"
@@ -330,7 +330,7 @@ export default function App() {
           ) : (
             <div className="empty-preview">
               <BookOpen size={34} />
-              <p>Oluşturulan README burada canlı olarak önizlenir.</p>
+              <p>Your generated README will appear here live.</p>
             </div>
           )}
         </div>

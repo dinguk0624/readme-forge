@@ -5,34 +5,36 @@
 ![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square)
 
-**ReadmeForge**, herhangi bir public GitHub reposunu analiz ederek saniyeler içinde temiz, tutarlı ve yayına hazır `README.md` dosyaları üreten bir web uygulamasıdır.
+**ReadmeForge** is a web application that analyzes any public GitHub repository and generates a clean, consistent, publication-ready `README.md` in seconds.
 
 ---
 
-## Özellikler
+## Features
 
-- **Sıfır API Key ile Akıllı Analiz:** GitHub REST API üzerinden repo bilgilerini, dilleri, klasör ağacını ve manifest dosyalarını (`package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `.env.example`) okuyarak teknoloji yığınını, kurulum komutlarını ve ortam değişkenlerini otomatik çıkarır.
-- **İsteğe Bağlı Gemini AI Modu:** Kendi Gemini API anahtarınızı girdiğinizde daha kapsamlı dokümantasyon üretir; hata veya limit durumunda otomatik olarak yerel analiz moduna düşer.
-- **Çift Panelli Editör & Canlı Önizleme:** Üretilen Markdown’ı anında düzenleyin, GitHub görünümünde önizleyin, tek tıkla kopyalayın veya `README.md` olarak indirin.
-- **Türkçe & İngilizce Destek:** Rozetler, içindekiler, klasör ağacı, kurulum, katkı rehberi ve lisans bölümlerini tek tıkla açıp kapatabilirsiniz.
+- **Zero-Key Smart Analyzer:** Inspects repository metadata, languages, directory tree, and manifest files (`package.json`, `requirements.txt`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `.env.example`) via the GitHub REST API to automatically extract tech stack, setup commands, and environment variables.
+- **Optional Gemini AI Mode:** Provide your own Gemini API key for richer, customized documentation, with automatic fallback to the built-in static analyzer if the API call fails.
+- **Split-Pane Editor & Live Preview:** Edit generated Markdown in real time, preview it in GitHub style, copy with one click, or download `README.md`.
+- **English & Turkish Output:** Toggle badges, table of contents, folder tree, installation steps, contributing guide, and license sections on or off.
 
-## Güvenlik Tasarımı
+## Security Architecture
 
-ReadmeForge, açık kaynak güvenlik standartlarına göre tasarlanmıştır ([SECURITY.md](SECURITY.md)):
+ReadmeForge follows open-source security best practices ([SECURITY.md](SECURITY.md)):
 
-- **XSS Koruması:** Canlı Markdown önizlemesinde üretilen tüm HTML, `DOMPurify` ile temizlenir.
-- **HTTP Güvenlik Başlıkları:** `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` ve `Permissions-Policy` uygulanır.
-- **SSRF & Girdi Doğrulama:** Yalnızca geçerli GitHub `owner/repo` formatı kabul edilir; tüm dış isteklerde zaman aşımı (`AbortSignal.timeout`) bulunur.
-- **Rate Limiting:** `/api/generate` uç noktası IP bazlı hız sınırlandırması ve `100kb` gövde limiti uygular.
-- **Sıfır Anahtar Saklama:** Girilen Gemini API anahtarı hiçbir zaman loglanmaz veya sunucuda saklanmaz.
+- **XSS Prevention:** All rendered Markdown preview HTML is sanitized with `DOMPurify`.
+- **Strict HTTP Security Headers:** Enforces `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Permissions-Policy`.
+- **SSRF & Input Validation:** Strictly validates GitHub `owner/repo` identifiers and applies timeouts (`AbortSignal.timeout`) to all outbound requests.
+- **Rate Limiting:** Protects `/api/generate` with IP-based sliding-window rate limiting and a `100kb` request body limit.
+- **Zero Secret Persistence:** Optional Gemini API keys are kept strictly in request memory and are never logged or stored.
 
-## Proje Yapısı
+## Project Structure
 
 ```text
 .
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   └── workflows/ci.yml
+├── public/
+│   └── favicon.svg
 ├── src/
 │   ├── App.tsx
 │   ├── index.css
@@ -44,7 +46,7 @@ ReadmeForge, açık kaynak güvenlik standartlarına göre tasarlanmıştır ([S
 └── package.json
 ```
 
-## Kurulum ve Çalıştırma
+## Getting Started
 
 ```bash
 git clone https://github.com/dinguk0624/readme-forge.git
@@ -54,23 +56,23 @@ npm run build
 npm start
 ```
 
-Uygulama varsayılan olarak `http://localhost:8080` adresinde başlar. Geliştirme modu için:
+The app listens on `http://localhost:8080` by default. For local development:
 
 ```bash
 npm run dev
 ```
 
-## API Uç Noktaları
+## API Endpoints
 
-| Metot | Yol | Açıklama |
+| Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/api/health` | Sunucu sağlık kontrolü |
-| `POST` | `/api/generate` | GitHub reposunu analiz eder ve `README.md` üretir |
+| `GET` | `/api/health` | Server health check |
+| `POST` | `/api/generate` | Analyzes a GitHub repository and returns a generated `README.md` |
 
-## Katkıda Bulunma
+## Contributing
 
-Katkılarınız için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasını inceleyebilirsiniz.
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-## Lisans
+## License
 
-Bu proje [MIT Lisansı](LICENSE) ile lisanslanmıştır.
+Distributed under the [MIT License](LICENSE).

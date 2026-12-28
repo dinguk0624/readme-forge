@@ -34,7 +34,7 @@ function rateLimit(req, res, next) {
   const timestamps = (rateBuckets.get(ip) || []).filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
   if (timestamps.length >= RATE_LIMIT_MAX) {
     return res.status(429).json({
-      error: 'Çok fazla istek gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.',
+      error: 'Too many requests. Please try again in a few minutes.',
     });
   }
   timestamps.push(now);
@@ -398,7 +398,7 @@ app.post('/api/generate', rateLimit, async (req, res) => {
     const parsed = parseGitHubRepo(repoUrl);
     if (!parsed) {
       return res.status(400).json({
-        error: 'Geçerli bir GitHub repo adresi girin (örn: owner/repo veya https://github.com/owner/repo).',
+        error: 'Please enter a valid GitHub repository (e.g., owner/repo or https://github.com/owner/repo).',
       });
     }
 
@@ -457,7 +457,7 @@ app.post('/api/generate', rateLimit, async (req, res) => {
         mode = 'gemini';
       } catch {
         markdown = generateStaticReadme(context, normalizedOptions);
-        warning = 'Gemini API yanıt vermediği için akıllı statik analiz moduna geçildi.';
+        warning = 'Gemini API did not respond; switched to built-in smart analyzer mode.';
       }
     } else {
       markdown = generateStaticReadme(context, normalizedOptions);
@@ -482,10 +482,10 @@ app.post('/api/generate', rateLimit, async (req, res) => {
     const status = err.status === 404 ? 404 : err.status === 403 ? 429 : 500;
     const message =
       status === 404
-        ? 'Repository bulunamadı. Public bir GitHub reposu olduğundan emin olun.'
+        ? 'Repository not found. Make sure it is a public GitHub repository.'
         : status === 429
-          ? 'GitHub API istek limiti aşıldı. Biraz sonra tekrar deneyin.'
-          : err.message || 'README üretilirken bir hata oluştu.';
+          ? 'GitHub API rate limit exceeded. Please try again later.'
+          : err.message || 'An error occurred while generating the README.';
     res.status(status).json({ error: message });
   }
 });
